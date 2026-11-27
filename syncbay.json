@@ -1,0 +1,28 @@
+{
+  "$schema": "https://syncbay.app/schemas/syncbay.v1.json",
+  "name": "Django 5 & Celery Newsletter",
+  "slug": "django-celery",
+  "description": "Newsletter manager with double opt-in, CSV import/export and scheduled batch sending: Django 5, Celery 5 (worker + beat in the same container), PostgreSQL and Redis.",
+  "port": 8000,
+  "healthcheckPath": "/health",
+  "services": [
+    { "type": "postgres", "env": "DATABASE_URL" },
+    { "type": "redis", "env": "REDIS_URL" }
+  ],
+  "env": [
+    { "key": "DJANGO_SECRET_KEY", "description": "Django secret key: signs sessions and confirmation/unsubscribe links", "generate": "secret" },
+    { "key": "ADMIN_EMAIL", "description": "Email (and login) of the first admin, created on first start", "required": true },
+    { "key": "ADMIN_PASSWORD", "description": "Password of the first admin (12+ characters); only used while no admin exists", "required": true, "secret": true },
+    { "key": "EMAIL_URL", "description": "SMTP server, e.g. smtp+tls://user:password@smtp.example.com:587 (smtps:// for implicit TLS). Without it emails are only logged", "secret": true },
+    { "key": "DEFAULT_FROM_EMAIL", "description": "Sender address, e.g. News <news@example.com>", "default": "no-reply@localhost" },
+    { "key": "SITE_URL", "description": "Public origin used in email links, e.g. https://news.example.com (default: taken from the request)" },
+    { "key": "ALLOWED_HOSTS", "description": "Comma-separated host names the app answers to; add your custom domain", "default": ".syncbay.app,localhost,127.0.0.1" },
+    { "key": "CSRF_TRUSTED_ORIGINS", "description": "Comma-separated https origins allowed to POST forms; add your custom domain", "default": "https://*.syncbay.app" },
+    { "key": "TRUSTED_PROXY_HOPS", "description": "Proxies in front of the app (1 behind the Syncbay edge): real client IP and https detection", "default": "1" },
+    { "key": "ROLE", "description": "all = web + worker in one container; web or worker to split them", "default": "all" },
+    { "key": "SEED_DEMO_DATA", "description": "Create one demo draft newsletter on first start", "default": "true" },
+    { "key": "BRAND_NAME", "description": "Name shown in the header and emails", "default": "Syncbay" },
+    { "key": "BRAND_LOGO_URL", "description": "Optional logo URL (https)" },
+    { "key": "BRAND_PRIMARY", "description": "Primary colour (hex)", "default": "#06b6d4" }
+  ]
+}
