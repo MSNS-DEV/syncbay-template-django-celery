@@ -27,3 +27,6 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 CELERY_RESULT_BACKEND = "cache+memory://"
 CELERY_BROKER_URL = "memory://"
+# Eager tasks re-run on self.retry() only when exceptions are not propagated; failures still
+# surface through the assertions on database state.
+CELERY_TASK_EAGER_PROPAGATES = False
