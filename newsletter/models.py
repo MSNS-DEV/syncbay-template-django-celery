@@ -44,9 +44,7 @@ class ImportJob(models.Model):
         FAILED = "failed", "Failed"
 
     filename = models.CharField(max_length=255)
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
-    )
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.QUEUED)
     task_id = models.CharField(max_length=64, blank=True, db_index=True)
     csv_text = models.TextField(blank=True)
@@ -82,9 +80,7 @@ class Newsletter(models.Model):
         "django_celery_beat.PeriodicTask", null=True, blank=True, on_delete=models.SET_NULL
     )
     site_url = models.CharField(max_length=255, blank=True)
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
-    )
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
     started_at = models.DateTimeField(null=True, blank=True)
@@ -118,9 +114,7 @@ class Delivery(models.Model):
     class Meta:
         ordering = ["id"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["newsletter", "subscriber"], name="delivery_unique_recipient"
-            )
+            models.UniqueConstraint(fields=["newsletter", "subscriber"], name="delivery_unique_recipient")
         ]
         indexes = [models.Index(fields=["newsletter", "status"])]
         verbose_name_plural = "deliveries"

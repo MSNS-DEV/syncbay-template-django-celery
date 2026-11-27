@@ -1,0 +1,12 @@
+# Test overlay: publishes Postgres, Redis and Mailpit SMTP on loopback for the pytest suite.
+#   docker compose -f compose.yaml -f compose.test.yaml up -d --wait
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${TEST_PG_PORT:-15501}:5432"
+  redis:
+    ports:
+      - "127.0.0.1:${TEST_REDIS_PORT:-15502}:6379"
+  mailpit:
+    ports:
+      - "127.0.0.1:${TEST_SMTP_PORT:-15503}:1025"

@@ -1,0 +1,5 @@
+{% autoescape off %}{{ text_body }}
+--
+You receive this because {{ email }} subscribed to the {{ brand_name }} newsletter.
+Unsubscribe: {{ unsubscribe_url }}
+{% endautoescape %}

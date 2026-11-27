@@ -1,0 +1,27 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Newsletters · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="row spread">
+  <h1>Newsletters</h1>
+  <a class="btn btn-primary" href="{% url 'staff-newsletter-new' %}">New newsletter</a>
+</div>
+<div class="card table-wrap">
+  {% if page.object_list %}
+  <table>
+    <thead><tr><th scope="col">Subject</th><th scope="col">Status</th><th scope="col" class="num">Sent</th><th scope="col" class="num">Failed</th><th scope="col">Created</th></tr></thead>
+    <tbody>
+    {% for n in page.object_list %}
+      <tr>
+        <td><a href="{% url 'staff-newsletter-detail' n.pk %}">{{ n.subject }}</a></td>
+        <td><span class="badge badge-{{ n.status }}">{{ n.get_status_display }}</span>{% if n.status == 'scheduled' %} <span class="muted">{{ n.scheduled_at|date:"Y-m-d H:i" }}</span>{% endif %}</td>
+        <td class="num">{{ n.sent_count }}</td>
+        <td class="num">{{ n.failed_count }}</td>
+        <td class="muted">{{ n.created_at|date:"Y-m-d" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "newsletter/staff/_pagination.html" %}
+  {% else %}<p class="muted">No newsletters yet.</p>{% endif %}
+</div>
+{% endblock %}

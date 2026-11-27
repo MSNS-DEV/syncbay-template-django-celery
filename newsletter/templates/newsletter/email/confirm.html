@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirm your subscription</title></head>
+<body style="margin:0;padding:24px;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#14181f">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;padding:28px">
+      <tr><td>
+        <p style="font-size:18px;font-weight:bold;margin:0 0 16px">{{ brand_name }}</p>
+        <p>Hi{% if name %} {{ name }}{% endif %},</p>
+        <p>please confirm that you want to receive the {{ brand_name }} newsletter.</p>
+        <p style="margin:28px 0"><a href="{{ confirm_url }}" style="background:{{ brand_primary }};color:#04252c;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Confirm subscription</a></p>
+        <p style="color:#4b5563;font-size:14px">Or open this link: <a href="{{ confirm_url }}" style="color:#0e7490">{{ confirm_url }}</a><br>It is valid for {{ valid_days }} day{{ valid_days|pluralize }}. If you did not sign up, ignore this email.</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>

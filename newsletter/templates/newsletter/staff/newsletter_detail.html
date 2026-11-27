@@ -1,0 +1,66 @@
+{% extends "newsletter/base.html" %}
+{% block title %}{{ newsletter.subject }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff-newsletters' %}">← Newsletters</a></p>
+<div class="row spread">
+  <h1>{{ newsletter.subject }}</h1>
+  <span class="badge badge-{{ newsletter.status }}" data-testid="newsletter-status">{{ newsletter.get_status_display }}</span>
+</div>
+{% if newsletter.status == 'scheduled' %}<p class="alert alert-info">Scheduled for {{ newsletter.scheduled_at|date:"Y-m-d H:i" }} ({{ time_zone }}).</p>{% endif %}
+
+<div class="card" data-stats-url="{% url 'staff-newsletter-stats' newsletter.pk %}" data-status="{{ newsletter.status }}" aria-live="polite">
+  <div class="grid">
+    <div><div class="stat" data-stat="total">{{ stats.total }}</div><div class="stat-label">Recipients</div></div>
+    <div><div class="stat" data-stat="queued">{{ stats.queued }}</div><div class="stat-label">Queued</div></div>
+    <div><div class="stat" data-stat="sent" data-testid="stat-sent">{{ stats.sent }}</div><div class="stat-label">Sent</div></div>
+    <div><div class="stat" data-stat="failed">{{ stats.failed }}</div><div class="stat-label">Failed</div></div>
+  </div>
+</div>
+
+{% if newsletter.editable %}
+<div class="card">
+  <h2 class="mt-0">Send</h2>
+  <p class="muted">{{ active_subscribers }} active subscriber{{ active_subscribers|pluralize }} will receive it.</p>
+  <div class="actions">
+    <form method="post" action="{% url 'staff-newsletter-send' newsletter.pk %}">{% csrf_token %}
+      <button type="submit" class="btn btn-primary" data-confirm="Send “{{ newsletter.subject }}” to {{ active_subscribers }} subscriber{{ active_subscribers|pluralize }} now?">Send now</button>
+    </form>
+    <form method="post" action="{% url 'staff-newsletter-schedule' newsletter.pk %}" class="inline-form" novalidate>{% csrf_token %}
+      <div class="field">
+        <label for="id_send_at">Send at ({{ time_zone }})</label>
+        <input type="datetime-local" name="send_at" id="id_send_at" required value="{{ schedule_form.send_at.value|default:''|stringformat:'s' }}"{% if schedule_form.send_at.errors %} aria-invalid="true" aria-describedby="send-at-errors"{% endif %}>
+        {% if schedule_form.send_at.errors %}<ul class="errorlist" id="send-at-errors">{% for e in schedule_form.send_at.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <button type="submit" class="btn">Schedule</button>
+    </form>
+    {% if newsletter.status == 'scheduled' %}
+    <form method="post" action="{% url 'staff-newsletter-cancel' newsletter.pk %}">{% csrf_token %}<button type="submit" class="btn">Cancel schedule</button></form>
+    {% endif %}
+    <a class="btn" href="{% url 'staff-newsletter-edit' newsletter.pk %}">Edit</a>
+    <form method="post" action="{% url 'staff-newsletter-delete' newsletter.pk %}">{% csrf_token %}<button type="submit" class="btn btn-danger" data-confirm="Delete this newsletter?">Delete</button></form>
+  </div>
+</div>
+{% endif %}
+
+<h2>Content</h2>
+<div class="card"><div class="preview">{{ html|safe }}</div></div>
+
+{% if stats.total %}
+<h2 id="deliveries">Deliveries</h2>
+<div class="card table-wrap">
+  <nav class="row" aria-label="Filter deliveries">
+    <a href="?#deliveries" {% if not status_filter %}aria-current="page"{% endif %}>All</a>
+    {% for value, label in statuses %}<a href="?status={{ value }}#deliveries" {% if status_filter == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <table data-testid="deliveries">
+    <thead><tr><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col" class="num">Attempts</th><th scope="col">Sent at</th><th scope="col">Error</th></tr></thead>
+    <tbody>
+    {% for d in page.object_list %}
+      <tr><td>{{ d.email }}</td><td><span class="badge badge-{{ d.status }}">{{ d.get_status_display }}</span></td><td class="num">{{ d.attempts }}</td><td class="muted">{{ d.sent_at|date:"Y-m-d H:i:s"|default:"—" }}</td><td class="muted">{{ d.error|default:"" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% with query=status_filter|yesno:"status=,"|add:status_filter %}{% include "newsletter/staff/_pagination.html" %}{% endwith %}
+</div>
+{% endif %}
+{% endblock %}

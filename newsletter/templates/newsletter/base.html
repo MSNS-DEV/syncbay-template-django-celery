@@ -1,0 +1,46 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ brand_name }} newsletter{% endblock %}</title>
+  <meta name="description" content="{% block description %}Subscribe to the {{ brand_name }} newsletter.{% endblock %}">
+  <script src="{% static 'newsletter/theme.js' %}"></script>
+  <link rel="stylesheet" href="{% url 'brand-css' %}">
+  <link rel="stylesheet" href="{% static 'newsletter/app.css' %}">
+  <script src="{% static 'newsletter/app.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="{% if user.is_staff %}{% url 'staff-dashboard' %}{% else %}{% url 'home' %}{% endif %}">
+        {% if brand_logo_url %}<img src="{{ brand_logo_url }}" alt="">{% else %}<span class="brand-mark" aria-hidden="true"></span>{% endif %}
+        <span>{{ brand_name }}</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        {% if user.is_authenticated and user.is_staff %}
+          {% with p=request.path %}
+          <a href="{% url 'staff-dashboard' %}" {% if p == '/staff/' %}aria-current="page"{% endif %}>Dashboard</a>
+          <a href="{% url 'staff-subscribers' %}" {% if '/staff/subscribers' in p or '/staff/imports' in p %}aria-current="page"{% endif %}>Subscribers</a>
+          <a href="{% url 'staff-newsletters' %}" {% if '/staff/newsletters' in p %}aria-current="page"{% endif %}>Newsletters</a>
+          <a href="{% url 'admin:index' %}">Admin</a>
+          {% endwith %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn-link">Log out</button></form>
+        {% else %}
+          <a href="{% url 'home' %}">Subscribe</a>
+          <a href="{% url 'login' %}">Staff login</a>
+        {% endif %}
+        <button type="button" class="btn btn-small theme-toggle" data-theme-toggle aria-pressed="false">☾ Dark</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    {% if messages %}
+      {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">{{ brand_name }} newsletter · Deploy on <a href="https://syncbay.app">Syncbay</a></footer>
+</body>
+</html>

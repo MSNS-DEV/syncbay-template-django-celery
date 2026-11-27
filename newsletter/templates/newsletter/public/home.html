@@ -1,0 +1,38 @@
+{% extends "newsletter/base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>The {{ brand_name }} newsletter</h1>
+    <p class="lead">Short, useful updates in your inbox. No spam, and you can leave with one click.</p>
+    <ul>
+      <li>Double opt-in: we only write after you confirm your address.</li>
+      <li>Every email has a one-click unsubscribe link.</li>
+      <li>Your address is never shared.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2 id="subscribe-heading" class="mt-0">Subscribe</h2>
+    {% if rate_limited %}
+      <div class="alert alert-warning" role="alert">Too many sign-ups from your network. Please try again in {{ retry_minutes }} minute{{ retry_minutes|pluralize }}.</div>
+    {% endif %}
+    <form method="post" action="{% url 'subscribe' %}" aria-labelledby="subscribe-heading" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_email">Email address</label>
+        <input type="email" name="email" id="id_email" required maxlength="254" autocomplete="email" value="{{ form.email.value|default:'' }}"{% if form.email.errors %} aria-invalid="true" aria-describedby="email-errors"{% endif %}>
+        {% if form.email.errors %}<ul class="errorlist" id="email-errors">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="id_name">Name <span class="muted">(optional)</span></label>
+        <input type="text" name="name" id="id_name" maxlength="200" autocomplete="name" value="{{ form.name.value|default:'' }}">
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="id_website">Leave this field empty</label>
+        <input type="text" name="website" id="id_website" tabindex="-1" autocomplete="off">
+      </div>
+      <button type="submit" class="btn btn-primary">Subscribe</button>
+      <p class="help">We will send you an email to confirm your address.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Import {{ job.filename }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff-subscribers' %}">← Subscribers</a></p>
+<h1>Import: {{ job.filename }}</h1>
+<div class="card" data-import-task="{% url 'staff-task-status' job.task_id %}" aria-live="polite">
+  <div class="row spread"><strong>Progress</strong> <span class="badge badge-{{ job.status }}" data-state>{{ job.status }}</span></div>
+  <progress max="1" value="0" aria-label="Import progress"></progress>
+  <p class="muted" data-progress-label>Waiting for the worker…</p>
+</div>
+<div data-import-summary role="status" class="mt-1"></div>
+<section data-report hidden>
+  <h2>Skipped rows</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Email</th><th scope="col">Reason</th></tr></thead>
+      <tbody data-report-body></tbody>
+    </table>
+    <p class="help">Up to 500 skipped rows are listed.</p>
+  </div>
+</section>
+<p class="mt-1"><a class="btn" href="{% url 'staff-subscribers' %}">View subscribers</a> <a class="btn" href="{% url 'staff-import' %}">Import another file</a></p>
+{% endblock %}

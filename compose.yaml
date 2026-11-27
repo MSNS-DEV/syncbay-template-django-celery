@@ -1,0 +1,91 @@
+# Local stack: the app (gunicorn + Celery worker with beat in one container), PostgreSQL, Redis
+# and Mailpit (an SMTP sink with a web UI on http://localhost:15525 that catches every email).
+name: tpl-django-celery
+
+services:
+  app:
+    build: .
+    image: syncbay-template-django-celery:local
+    ports:
+      - "${APP_PORT:-15500}:8000"
+    environment:
+      ROLE: ${ROLE:-all}
+      DATABASE_URL: postgresql://newsletter:newsletter@postgres:5432/newsletter
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-dev-only-secret-change-me-0123456789abcdef}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-local-admin-password-123}
+      EMAIL_URL: ${EMAIL_URL:-smtp://mailpit:1025}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Newsletter <newsletter@example.com>}
+      DEBUG: ${DEBUG:-false}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
+      SITE_URL: ${SITE_URL:-}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SUBSCRIBE_RATE_LIMIT: ${SUBSCRIBE_RATE_LIMIT:-5}
+      NEWSLETTER_BATCH_SIZE: ${NEWSLETTER_BATCH_SIZE:-50}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      BRAND_NAME: ${BRAND_NAME:-Syncbay}
+      BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
+      BRAND_PRIMARY: ${BRAND_PRIMARY:-#06b6d4}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: newsletter
+      POSTGRES_PASSWORD: newsletter
+      POSTGRES_DB: newsletter
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newsletter -d newsletter"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--save", ""]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "${MAILPIT_PORT:-15525}:8025"
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

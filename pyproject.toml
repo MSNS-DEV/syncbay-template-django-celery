@@ -10,6 +10,7 @@ dependencies = [
     "celery[redis]==5.7.0",
     "django==5.2.19",
     "django-celery-beat==2.9.0",
+    "django-stubs-ext==5.2.9",
     "gunicorn==27.0.1",
     "markdown==3.11.4",
     "nh3==0.3.8",
@@ -31,3 +32,38 @@ dev = [
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["newsletter/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "DJ", "RUF", "SIM", "C4", "PT"]
+ignore = ["S105", "S106", "S308", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["mypy_django_plugin.main"]
+files = ["newsletter", "newsletter_site", "supervise.py", "manage.py"]
+exclude = ["newsletter/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["django_celery_beat.*", "nh3"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+strict = false
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+addopts = "-ra"

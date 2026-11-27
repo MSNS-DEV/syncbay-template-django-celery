@@ -1,0 +1,43 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Subscribers · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="row spread">
+  <h1>Subscribers</h1>
+  <div class="row">
+    <a class="btn" href="{% url 'staff-import' %}">Import CSV</a>
+    <a class="btn" href="{% url 'staff-export' %}{% if query %}?{{ query }}{% endif %}" download>Export CSV</a>
+  </div>
+</div>
+<p class="muted">{{ counts.total }} total · {{ counts.active }} active · {{ counts.pending }} pending · {{ counts.unsubscribed }} unsubscribed</p>
+<form method="get" class="card filters" role="search" aria-label="Filter subscribers">
+  <div class="field"><label for="id_q">Search</label><input type="search" name="q" id="id_q" value="{{ form.q.value|default:'' }}" placeholder="Email or name"></div>
+  <div class="field"><label for="id_status">Status</label>{{ form.status }}</div>
+  <div class="field"><label for="id_source">Source</label>{{ form.source }}</div>
+  <button type="submit" class="btn">Apply</button>
+</form>
+<div class="card table-wrap mt-1">
+  {% if page.object_list %}
+  <table>
+    <caption class="hp">Subscribers, page {{ page.number }} of {{ page.paginator.num_pages }}</caption>
+    <thead><tr><th scope="col">Email</th><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Source</th><th scope="col">Joined</th><th scope="col"><span class="hp">Actions</span></th></tr></thead>
+    <tbody>
+    {% for s in page.object_list %}
+      <tr>
+        <td>{{ s.email }}</td>
+        <td>{{ s.name|default:"—" }}</td>
+        <td><span class="badge badge-{{ s.status }}">{{ s.get_status_display }}</span></td>
+        <td>{{ s.get_source_display }}</td>
+        <td class="muted">{{ s.created_at|date:"Y-m-d" }}</td>
+        <td>
+          <form method="post" action="{% url 'staff-subscriber-delete' s.pk %}">{% csrf_token %}
+            <button type="submit" class="btn btn-small btn-danger" data-confirm="Delete {{ s.email }}? Their delivery history stays." aria-label="Delete {{ s.email }}">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "newsletter/staff/_pagination.html" %}
+  {% else %}<p class="muted">No subscribers match.</p>{% endif %}
+</div>
+{% endblock %}

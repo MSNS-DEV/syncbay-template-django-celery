@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+import django_stubs_ext
+
 from newsletter_site.env import (
     ConfigError,
     brand_color,
@@ -16,6 +18,8 @@ from newsletter_site.env import (
     parse_email_url,
     smtp_settings,
 )
+
+django_stubs_ext.monkeypatch()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

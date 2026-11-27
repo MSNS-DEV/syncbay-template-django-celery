@@ -1,0 +1,10 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Check your inbox · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Check your inbox</h1>
+  <p>If the address can be subscribed, we have sent it a confirmation link. Click it to start receiving the newsletter.</p>
+  <p class="muted">Nothing arrived? Look in your spam folder, or try again in a few minutes.</p>
+  <p><a href="{% url 'home' %}">Back to the start page</a></p>
+</div>
+{% endblock %}

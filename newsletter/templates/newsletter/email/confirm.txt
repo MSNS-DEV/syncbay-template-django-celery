@@ -1,0 +1,10 @@
+{% autoescape off %}Hi{% if name %} {{ name }}{% endif %},
+
+please confirm that you want to receive the {{ brand_name }} newsletter:
+
+{{ confirm_url }}
+
+The link is valid for {{ valid_days }} day{{ valid_days|pluralize }}. If you did not sign up, ignore this email and you will not hear from us again.
+
+— {{ brand_name }}
+{% endautoescape %}

@@ -1,0 +1,9 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Subscription confirmed · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>You're subscribed</h1>
+  <p>Thanks{% if subscriber.name %}, {{ subscriber.name }}{% endif %}! <strong>{{ subscriber.email }}</strong> will receive the next issue of the {{ brand_name }} newsletter.</p>
+  <p><a href="{% url 'home' %}">Back to the start page</a></p>
+</div>
+{% endblock %}

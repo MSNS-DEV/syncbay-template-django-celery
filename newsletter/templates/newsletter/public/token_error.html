@@ -1,0 +1,13 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Link not valid · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>This link is not valid</h1>
+  {% if kind == "confirm" %}
+    <p>The confirmation link has expired or was changed. Subscribe again and we will send you a new one.</p>
+    <p><a class="btn btn-primary" href="{% url 'home' %}">Subscribe again</a></p>
+  {% else %}
+    <p>The unsubscribe link is broken or incomplete. Copy the full link from the email and try again.</p>
+  {% endif %}
+</div>
+{% endblock %}

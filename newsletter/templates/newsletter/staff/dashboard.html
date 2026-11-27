@@ -1,0 +1,52 @@
+{% extends "newsletter/base.html" %}
+{% block title %}Dashboard · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="row spread">
+  <h1>Dashboard</h1>
+  <div class="row">
+    <a class="btn" href="{% url 'staff-import' %}">Import CSV</a>
+    <a class="btn btn-primary" href="{% url 'staff-newsletter-new' %}">New newsletter</a>
+  </div>
+</div>
+{% if not email_configured %}
+  <div class="alert alert-warning" role="status">No SMTP server is configured (<code>EMAIL_URL</code> or <code>SMTP_HOST</code>), so emails are only written to the log.</div>
+{% endif %}
+<div class="grid">
+  <div class="card"><div class="stat" data-testid="count-active">{{ counts.active }}</div><div class="stat-label">Active subscribers</div></div>
+  <div class="card"><div class="stat">{{ counts.pending }}</div><div class="stat-label">Waiting for confirmation</div></div>
+  <div class="card"><div class="stat">{{ counts.unsubscribed }}</div><div class="stat-label">Unsubscribed</div></div>
+  <div class="card"><div class="stat"><span class="badge badge-{{ worker }}" data-testid="worker-status">{{ worker }}</span></div><div class="stat-label">Background worker</div></div>
+</div>
+
+<h2>Recent newsletters</h2>
+<div class="card table-wrap">
+  {% if newsletters %}
+  <table>
+    <thead><tr><th scope="col">Subject</th><th scope="col">Status</th><th scope="col">Updated</th></tr></thead>
+    <tbody>
+    {% for n in newsletters %}
+      <tr>
+        <td><a href="{% url 'staff-newsletter-detail' n.pk %}">{{ n.subject }}</a></td>
+        <td><span class="badge badge-{{ n.status }}">{{ n.get_status_display }}</span>{% if n.scheduled_at and n.status == 'scheduled' %} <span class="muted">{{ n.scheduled_at|date:"Y-m-d H:i" }}</span>{% endif %}</td>
+        <td class="muted">{{ n.updated_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No newsletters yet. <a href="{% url 'staff-newsletter-new' %}">Write the first one</a>.</p>{% endif %}
+</div>
+
+{% if imports %}
+<h2>Recent imports</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th scope="col">File</th><th scope="col">Status</th><th scope="col" class="num">Added</th><th scope="col" class="num">Skipped</th></tr></thead>
+    <tbody>
+    {% for job in imports %}
+      <tr><td><a href="{% url 'staff-import-detail' job.pk %}">{{ job.filename }}</a></td><td><span class="badge badge-{{ job.status }}">{{ job.get_status_display }}</span></td><td class="num">{{ job.created_count }}</td><td class="num">{{ job.skipped_count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

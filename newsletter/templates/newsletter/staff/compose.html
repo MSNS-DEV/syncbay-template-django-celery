@@ -1,0 +1,30 @@
+{% extends "newsletter/base.html" %}
+{% block title %}{% if newsletter %}Edit{% else %}New{% endif %} newsletter · {{ brand_name }}{% endblock %}
+{% block content %}
+<p><a href="{% if newsletter %}{% url 'staff-newsletter-detail' newsletter.pk %}{% else %}{% url 'staff-newsletters' %}{% endif %}">← Back</a></p>
+<h1>{% if newsletter %}Edit newsletter{% else %}New newsletter{% endif %}</h1>
+<div class="compose">
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_subject">Subject</label>
+      <input type="text" name="subject" id="id_subject" maxlength="200" required value="{{ form.subject.value|default:'' }}"{% if form.subject.errors %} aria-invalid="true" aria-describedby="subject-errors"{% endif %}>
+      {% if form.subject.errors %}<ul class="errorlist" id="subject-errors">{% for e in form.subject.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="id_body_markdown">Body (Markdown)</label>
+      <textarea name="body_markdown" id="id_body_markdown" rows="16" required{% if form.body_markdown.errors %} aria-invalid="true" aria-describedby="body-errors"{% endif %}>{{ form.body_markdown.value|default:'' }}</textarea>
+      {% if form.body_markdown.errors %}<ul class="errorlist" id="body-errors">{% for e in form.body_markdown.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <p class="help">Markdown: <code>**bold**</code>, <code>_italic_</code>, <code>## heading</code>, <code>- list</code>, <code>[link](https://…)</code>. An unsubscribe footer is added to every email.</p>
+    </div>
+    <div class="row">
+      <button type="submit" name="action" value="preview" class="btn">Preview</button>
+      <button type="submit" name="action" value="save" class="btn btn-primary">Save draft</button>
+    </div>
+  </form>
+  <section class="card" aria-labelledby="preview-heading">
+    <h2 id="preview-heading" class="mt-0">Preview</h2>
+    {% if preview_html %}<div class="preview" data-testid="preview">{{ preview_html|safe }}</div>{% else %}<p class="muted">Press <strong>Preview</strong> to see the rendered email body.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
