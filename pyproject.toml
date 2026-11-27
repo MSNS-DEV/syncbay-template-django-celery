@@ -1,0 +1,33 @@
+[project]
+name = "syncbay-template-django-celery"
+version = "1.0.0"
+description = "Newsletter manager with Django 5, Celery 5, PostgreSQL and Redis: double opt-in, CSV import/export, scheduled batch sending."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "argon2-cffi==25.1.0",
+    "celery[redis]==5.7.0",
+    "django==5.2.19",
+    "django-celery-beat==2.9.0",
+    "gunicorn==27.0.1",
+    "markdown==3.11.4",
+    "nh3==0.3.8",
+    "psycopg[binary]==3.3.9",
+    "redis==8.2.0",
+    "whitenoise==6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "celery-types==0.26.0",
+    "django-stubs==5.2.9",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "ruff==0.17.6",
+    "types-markdown==3.11.3.20261122",
+]
+
+[tool.uv]
+package = false
