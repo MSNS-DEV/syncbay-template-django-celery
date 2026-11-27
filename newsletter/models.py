@@ -67,6 +67,7 @@ class ImportJob(models.Model):
 class Newsletter(models.Model):
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
+        QUEUED = "queued", "Queued"
         SCHEDULED = "scheduled", "Scheduled"
         SENDING = "sending", "Sending"
         SENT = "sent", "Sent"

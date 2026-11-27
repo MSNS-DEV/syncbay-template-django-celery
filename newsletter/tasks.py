@@ -113,7 +113,7 @@ def import_subscribers(self: Task[Any, Any], job_id: int) -> dict[str, Any]:
     )
     log.info(
         "import finished",
-        extra={"job_id": job_id, "created": created, "updated": updated, "skipped": len(skipped)},
+        extra={"job_id": job_id, "added": created, "updated": updated, "skipped": len(skipped)},
     )
     return {
         "job_id": job_id,
@@ -139,7 +139,11 @@ def send_newsletter(newsletter_id: int) -> int:
         if newsletter is None:
             log.warning("newsletter vanished before sending", extra={"newsletter_id": newsletter_id})
             return 0
-        if newsletter.status not in {Newsletter.Status.DRAFT, Newsletter.Status.SCHEDULED}:
+        if newsletter.status not in {
+            Newsletter.Status.DRAFT,
+            Newsletter.Status.QUEUED,
+            Newsletter.Status.SCHEDULED,
+        }:
             log.info(
                 "newsletter already sending or sent; skipping",
                 extra={"newsletter_id": newsletter_id, "status": newsletter.status},

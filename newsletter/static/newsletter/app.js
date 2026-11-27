@@ -99,7 +99,7 @@ function initNewsletterStats() {
   if (!root) return;
   const url = root.dataset.statsUrl;
   let status = root.dataset.status;
-  if (status !== "sending" && status !== "scheduled") return;
+  if (!["queued", "sending", "scheduled"].includes(status)) return;
 
   async function tick() {
     try {
@@ -111,7 +111,7 @@ function initNewsletterStats() {
       if (data.status !== status) {
         // Status changed (scheduled → sending → sent): reload to show delivery records.
         status = data.status;
-        if (status === "sent" || status === "failed" || status === "sending") {
+        if (["sent", "failed", "sending"].includes(status)) {
           window.location.reload();
           return;
         }

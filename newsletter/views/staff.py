@@ -242,7 +242,7 @@ def newsletter_list(request: HttpRequest) -> HttpResponse:
     newsletters = Newsletter.objects.annotate(
         sent_count=Count("deliveries", filter=Q(deliveries__status=Delivery.Status.SENT)),
         failed_count=Count("deliveries", filter=Q(deliveries__status=Delivery.Status.FAILED)),
-    )
+    ).order_by("-created_at", "-id")
     page = Paginator(newsletters, 25).get_page(request.GET.get("page"))
     return render(request, "newsletter/staff/newsletters.html", {"page": page})
 
@@ -366,7 +366,7 @@ def newsletter_cancel(request: HttpRequest, pk: int) -> HttpResponse:
 @require_POST
 def newsletter_delete(request: HttpRequest, pk: int) -> HttpResponse:
     newsletter = get_object_or_404(Newsletter, pk=pk)
-    if newsletter.status == Newsletter.Status.SENDING:
+    if newsletter.status in {Newsletter.Status.QUEUED, Newsletter.Status.SENDING}:
         messages.error(request, "A newsletter cannot be deleted while it is sending.")
         return redirect("staff-newsletter-detail", pk=pk)
     if newsletter.status == Newsletter.Status.SCHEDULED:

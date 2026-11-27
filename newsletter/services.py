@@ -75,7 +75,7 @@ def send_now(newsletter: Newsletter, origin: str) -> None:
         if not locked.editable:
             raise ScheduleError("This newsletter has already been sent.")
         _drop_schedule(locked)
-        locked.status = Newsletter.Status.DRAFT
+        locked.status = Newsletter.Status.QUEUED
         locked.scheduled_at = None
         locked.site_url = origin
         locked.save(update_fields=["status", "scheduled_at", "site_url", "periodic_task", "updated_at"])
