@@ -245,3 +245,34 @@ test("full flow: subscribe → confirm → import → compose → send → unsub
   assert.deepEqual(page.jsErrors, []);
   await page.context().close();
 });
+
+test("a scheduled newsletter is sent by the embedded beat scheduler", async () => {
+  // The UI schedules to the minute; schedule 8 seconds ahead through the same service function.
+  const subject = `Scheduled ${RUN}`;
+  const script = [
+    "from datetime import timedelta",
+    "from django.utils import timezone",
+    "from newsletter import services",
+    "from newsletter.models import Newsletter",
+    `n = Newsletter.objects.create(subject=${JSON.stringify(subject)}, body_markdown="Sent by celery beat on time.")`,
+    `services.schedule(n, timezone.now() + timedelta(seconds=8), ${JSON.stringify(BASE_URL)})`,
+    "print(n.pk)",
+  ].join("\n");
+  const id = execFileSync("docker", ["compose", "-p", PROJECT, "exec", "-T", "app", "python", "manage.py", "shell", "-c", script], {
+    cwd: ROOT,
+    encoding: "utf8",
+  }).trim().split("\n").pop();
+
+  const page = await newPage("dark");
+  await login(page);
+  await open(page, `/staff/newsletters/${id}/`);
+  assert.equal((await page.getByTestId("newsletter-status").textContent()).trim(), "Scheduled");
+  await waitFor(async () => (await page.getByTestId("newsletter-status").textContent()).trim() === "Sent", {
+    timeout: 60000,
+    what: "scheduled newsletter to be sent",
+  });
+  const sent = Number(await page.getByTestId("stat-sent").textContent());
+  assert.ok(sent >= 3, `sent ${sent}`);
+  await waitFor(async () => (await messagesFor(`subject:"${subject}"`)).length === sent, { what: "scheduled emails in Mailpit" });
+  await page.context().close();
+});

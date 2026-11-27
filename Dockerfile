@@ -13,7 +13,10 @@ RUN uv sync --frozen --no-dev --no-install-project \
  && SITE=/opt/venv/lib/python3.12/site-packages \
  # Django's own locale files are unused (USE_I18N=False); they are ~30 MB.
  && find "$SITE/django" \( -name '*.po' -o -name '*.mo' \) -delete \
- && /opt/venv/bin/python -m compileall -q -j 0 "$SITE" >/dev/null
+ # Ship third-party packages as bytecode only (smaller image); the app keeps its sources.
+ && /opt/venv/bin/python -m compileall -q -b -j 0 "$SITE" >/dev/null \
+ && find "$SITE" -name '*.py' -delete \
+ && find "$SITE" -type d -name __pycache__ -prune -exec rm -rf {} +
 COPY manage.py supervise.py docker-entrypoint.sh ./
 COPY newsletter_site ./newsletter_site
 COPY newsletter ./newsletter

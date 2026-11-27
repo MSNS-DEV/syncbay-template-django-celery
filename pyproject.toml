@@ -67,3 +67,4 @@ django_settings_module = "tests.settings"
 DJANGO_SETTINGS_MODULE = "tests.settings"
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = ["ignore:No directory at:UserWarning"]
