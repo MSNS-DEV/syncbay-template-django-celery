@@ -1,0 +1,7 @@
+{
+  "imageSizeMB": 160.2,
+  "idleMemMB": 175.2,
+  "coldStartMs": 4842,
+  "measuredAt": "2026-11-27",
+  "dockerBaseImages": ["python:3.12-alpine3.22", "postgres:16-alpine", "redis:7-alpine", "axllent/mailpit:v1.34.0"]
+}

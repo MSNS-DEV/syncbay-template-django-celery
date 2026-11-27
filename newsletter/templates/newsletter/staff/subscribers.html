@@ -10,7 +10,7 @@
 </div>
 <p class="muted">{{ counts.total }} total · {{ counts.active }} active · {{ counts.pending }} pending · {{ counts.unsubscribed }} unsubscribed</p>
 <form method="get" class="card filters" role="search" aria-label="Filter subscribers">
-  <div class="field"><label for="id_q">Search</label><input type="search" name="q" id="id_q" value="{{ form.q.value|default:'' }}" placeholder="Email or name"></div>
+  <div class="field"><label for="id_q">Search</label><input type="search" name="q" id="id_q" value="{{ form.q.value|default:'' }}"></div>
   <div class="field"><label for="id_status">Status</label>{{ form.status }}</div>
   <div class="field"><label for="id_source">Source</label>{{ form.source }}</div>
   <button type="submit" class="btn">Apply</button>
