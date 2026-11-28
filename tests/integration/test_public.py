@@ -84,6 +84,15 @@ def test_subscribe_rate_limit(client, settings, django_capture_on_commit_callbac
     assert not Subscriber.objects.filter(email="r9@example.com").exists()
 
 
+def test_confirmation_emails_per_address_are_capped(client, settings, django_capture_on_commit_callbacks):
+    settings.SUBSCRIBE_RATE_LIMIT = 100  # the per-IP limit is not what stops this
+    for _ in range(5):
+        response = subscribe(client, django_capture_on_commit_callbacks, email="victim@example.com")
+        assert response.status_code == 200
+    confirmations = [m for m in mail.outbox if m.to == ["victim@example.com"]]
+    assert len(confirmations) == settings.CONFIRM_EMAILS_PER_ADDRESS
+
+
 def test_bad_confirm_token(client):
     assert client.get("/confirm/garbage/").status_code == 400
 

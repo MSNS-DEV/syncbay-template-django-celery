@@ -50,7 +50,15 @@ def subscribe(request: HttpRequest) -> HttpResponse:
         )
         response["Retry-After"] = str(retry_after)
         return response
-    services.subscribe(form.cleaned_data["email"], form.cleaned_data["name"], request_origin(request))
+    email = form.cleaned_data["email"].strip().lower()
+    per_address, _ = hit(
+        "confirm-email", email, settings.CONFIRM_EMAILS_PER_ADDRESS, settings.CONFIRM_EMAILS_WINDOW
+    )
+    if not per_address:
+        # Same answer as a success, so the page does not reveal anything about the address.
+        log.info("confirmation email suppressed: per-address limit reached")
+        return render(request, "newsletter/public/check_inbox.html")
+    services.subscribe(email, form.cleaned_data["name"], request_origin(request))
     return render(request, "newsletter/public/check_inbox.html")
 
 

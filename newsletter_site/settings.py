@@ -167,6 +167,10 @@ NEWSLETTER_BATCH_SIZE = env_int("NEWSLETTER_BATCH_SIZE", 50, minimum=1)
 SEND_MAX_RETRIES = env_int("SEND_MAX_RETRIES", 3, minimum=0)
 SUBSCRIBE_RATE_LIMIT = env_int("SUBSCRIBE_RATE_LIMIT", 5, minimum=1)
 SUBSCRIBE_RATE_WINDOW = env_int("SUBSCRIBE_RATE_WINDOW", 600, minimum=1)
+# Confirmation emails one address can receive per day, whatever the sender IP: without it,
+# rotating IPs could mail-bomb a victim through your SMTP account (and hurt its reputation).
+CONFIRM_EMAILS_PER_ADDRESS = 3
+CONFIRM_EMAILS_WINDOW = 24 * 60 * 60
 LOGIN_RATE_LIMIT = env_int("LOGIN_RATE_LIMIT", 10, minimum=1)
 CONFIRM_TOKEN_MAX_AGE = env_int("CONFIRM_TOKEN_MAX_AGE", 7 * 24 * 3600, minimum=60)
 PENDING_RETENTION_DAYS = env_int("PENDING_RETENTION_DAYS", 30, minimum=1)

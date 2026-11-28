@@ -14,6 +14,8 @@ when either dies. `ROLE=web` or `ROLE=worker` splits them into separate services
 ## Features
 
 1. **Public subscribe form** at `/` (email, optional name, hidden honeypot field `website`).
+   - At most 3 confirmation emails per address per day, whatever the sender IP (further sign-ups
+     get the same "check your inbox" page and no email).
    - Per-IP rate limit in Redis (`SUBSCRIBE_RATE_LIMIT` per `SUBSCRIBE_RATE_WINDOW` seconds); over
      the limit the form answers `429` with `Retry-After`.
    - A filled honeypot returns the normal "check your inbox" page and does nothing.
