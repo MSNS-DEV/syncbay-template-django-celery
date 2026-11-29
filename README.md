@@ -2,7 +2,13 @@
 
 A newsletter manager with double opt-in, CSV import and export, and scheduled batch sending. Django 5 and a Celery 5 worker with beat run in **one** container, so a single deploy is complete.
 
-![A sent newsletter: delivery counts, the rendered content and one delivery record per recipient](docs/screenshots/newsletter-sent.png)
+[![CI](https://github.com/MSNS-DEV/syncbay-template-django-celery/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MSNS-DEV/syncbay-template-django-celery/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MSNS-DEV/syncbay-template-django-celery)](https://github.com/MSNS-DEV/syncbay-template-django-celery/releases)
+[![GitHub stars](https://img.shields.io/github/stars/MSNS-DEV/syncbay-template-django-celery?style=flat)](https://github.com/MSNS-DEV/syncbay-template-django-celery/stargazers)
+[![Discussions](https://img.shields.io/github/discussions/MSNS-DEV/syncbay-template-django-celery)](https://github.com/MSNS-DEV/syncbay-template-django-celery/discussions)
+
+![Home page in light mode](docs/screenshots/home-light.png)
 
 [![Deploy to Syncbay](https://syncbay.app/button.svg)](https://syncbay.app/new?template=MSNS-DEV/syncbay-template-django-celery)
 
@@ -21,9 +27,9 @@ A newsletter manager with double opt-in, CSV import and export, and scheduled ba
 - **Security:** CSRF protection, Secure/HttpOnly/SameSite=Lax cookies when `DEBUG=false`, a strict CSP with `frame-ancestors 'none'`, argon2id password hashing, a rate-limited staff login, Markdown sanitised with nh3, CSV export protected against formula injection, and a non-root container.
 - **Small footprint:** the image is about 160 MB, and gunicorn plus the worker and beat idle at about 175 MB of RAM in total (see [`docs/metrics.json`](docs/metrics.json)).
 
-| Light | Dark |
+| Sent newsletter | Dark |
 | --- | --- |
-| ![Subscribe page, light](docs/screenshots/home-light.png) | ![Subscribe page, dark](docs/screenshots/home-dark.png) |
+| ![Sent newsletter](docs/screenshots/newsletter-sent.png) | ![Subscribe page, dark](docs/screenshots/home-dark.png) |
 
 ![CSV import finished: 3 added, 3 skipped rows with their reasons](docs/screenshots/import-report.png)
 
@@ -135,9 +141,29 @@ cd e2e && npm ci && npx playwright install chromium && npm test
 
 CI (`.github/workflows/ci.yml`) runs all of this, plus `docker build` and `pip-audit`.
 
+## Measured footprint
+
+Measured on 2026-11-27 with Docker 29 on Linux; the raw numbers are in [`docs/metrics.json`](docs/metrics.json). Your hardware will give different numbers.
+
+| Metric | Value |
+| --- | --- |
+| Image size (`docker image inspect`) | 160.2 MB |
+| Idle memory, app container (gunicorn + Celery worker + beat) | 175.2 MB |
+| Cold start until `/health` answers 200 | 4,842 ms (4.8 s) |
+| Base images | `python:3.12-alpine3.22`, `postgres:16-alpine`, `redis:7-alpine`, `axllent/mailpit:v1.34.0` |
+
+Image size is `docker image inspect --format '{{.Size}}'` divided by 10⁶. Idle memory is `docker stats --no-stream` for the app container after the stack is healthy, five requests and 60 s of idle time. Cold start is the time from `docker compose up -d app`, with the database services already healthy, until `/health` answers 200.
+
 ## Deploy on Syncbay
 
 Click **Deploy to Syncbay** above. `syncbay.json` asks for a PostgreSQL database (`DATABASE_URL`) and a Redis instance (`REDIS_URL`), generates `DJANGO_SECRET_KEY` and asks you for `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set `EMAIL_URL` (for example `smtp+tls://apikey:…@smtp.your-provider.com:587`) and `DEFAULT_FROM_EMAIL` so that emails are actually delivered. `TRUSTED_PROXY_HOPS=1` makes rate limits use the real client IP behind the Syncbay edge. If you add a custom domain, append it to `ALLOWED_HOSTS` and `https://<domain>` to `CSRF_TRUSTED_ORIGINS`, and set `SITE_URL`. The app listens on port 8000, and the health check path is `/health`.
+
+## Community
+
+- **Questions and ideas:** [Discussions](https://github.com/MSNS-DEV/syncbay-template-django-celery/discussions). Ask in Q&A, and share what you built in Show and tell.
+- **Bugs and feature requests:** [open an issue](https://github.com/MSNS-DEV/syncbay-template-django-celery/issues/new/choose). New here? Try a [good first issue](https://github.com/MSNS-DEV/syncbay-template-django-celery/labels/good%20first%20issue).
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- **Security:** report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

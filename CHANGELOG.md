@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
@@ -23,3 +25,11 @@ All notable changes to this project are documented here. The format follows
   `ADMIN_EMAIL`/`ADMIN_PASSWORD`; Django admin.
 - Docker Compose stack with PostgreSQL, Redis and Mailpit; `syncbay.json` deploy manifest.
 - Tests: ruff, mypy (django-stubs), pytest unit and integration suites, Playwright e2e.
+- Community health files (contributing guide, Contributor Covenant 2.1, security policy, issue
+  forms, pull request template) and a `release-announce` workflow that posts release notes to the
+  Announcements discussion category.
+
+### Security
+
+- Each address gets at most 3 confirmation emails per 24 h, so sign-ups from rotating IPs can no
+  longer mail-bomb an address through your SMTP account.
